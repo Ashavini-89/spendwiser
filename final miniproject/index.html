@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SpendWise</title>
+<link rel="stylesheet" href="Styling.css" />
+</head>
+<body>
+
+<!-- ===================== AUTH SCREEN ===================== -->
+<div id="auth-screen" class="screen">
+  <div class="auth-box">
+    <div class="logo-badge">₹</div>
+    <h1>SpendWise</h1>
+    <p class="subtitle">Expense management &amp; price comparison</p>
+
+    <div class="card auth-card">
+      <h3>Sign in to your account</h3>
+
+      <label>EMAIL</label>
+      <input type="email" id="auth-email" placeholder="you@example.com" />
+
+      <label>PASSWORD</label>
+      <input type="password" id="auth-password" placeholder="••••••••" />
+
+      <div class="row-between">
+        <label class="checkbox-label"><input type="checkbox" /> Remember me</label>
+      </div>
+
+      <button id="login-btn">Sign In</button>
+      <button id="signup-btn" class="secondary">Create Account</button>
+      <p id="auth-error" class="error"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP SHELL ===================== -->
+<div id="app-shell" class="hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand"><span class="logo-badge small">₹</span> SpendWise</div>
+    <nav>
+      <button class="nav-item active" data-page="dashboard">📊 Dashboard</button>
+      <button class="nav-item" data-page="balance">💳 Account Balance</button>
+      <button class="nav-item" data-page="import">📥 Import Statement</button>
+      <button class="nav-item" data-page="reports">📈 Monthly Reports</button>
+      <button class="nav-item" data-page="budgets">🎯 Budget Limits</button>
+      <button class="nav-item" data-page="locations">📍 Locations</button>
+      <button class="nav-item" data-page="pricecompare">🛒 Price Compare</button>
+      <button class="nav-item" data-page="investments">💹 Investments</button>
+      <button class="nav-item" data-page="passiveincome">💰 Passive Income</button>
+      <button class="nav-item" data-page="advisor">✨ AI Advisor</button>
+    </nav>
+    <button id="logout-btn" class="nav-item logout">⏻ Sign Out</button>
+  </aside>
+
+  <!-- Main content -->
+  <main>
+    <header class="topbar">
+      <h2 id="page-title">Dashboard</h2>
+      <div class="user-chip"><span id="user-initials">AS</span> <span id="user-email-label"></span></div>
+    </header>
+
+    <!-- ---------- DASHBOARD PAGE ---------- -->
+    <section id="page-dashboard" class="page">
+      <div class="row-between">
+        <span class="muted">Showing figures for</span>
+        <select id="dash-month-select" class="month-select"></select>
+      </div>
+
+      <div class="stat-row cols-3">
+        <div class="stat-card"><span class="label">TOTAL BALANCE</span><span id="stat-balance" class="value">₹0</span><span class="delta" id="stat-balance-delta"></span></div>
+        <div class="stat-card"><span class="label">MONTHLY INCOME</span><span id="stat-income" class="value">₹0</span><span class="delta" id="stat-income-delta"></span></div>
+        <div class="stat-card"><span class="label">MONTHLY SPEND</span><span id="stat-spend" class="value">₹0</span><span class="delta" id="stat-spend-delta"></span></div>
+        <div class="stat-card"><span class="label">SAVINGS</span><span id="stat-savings-amt" class="value">₹0</span><span class="delta" id="stat-savings-amt-delta"></span></div>
+        <div class="stat-card"><span class="label">SAVINGS RATE</span><span id="stat-savings" class="value">—</span><span class="delta" id="stat-savings-delta"></span></div>
+        <div class="stat-card"><span class="label">BUDGET USED</span><span id="stat-budget" class="value">—</span><span class="delta" id="stat-budget-delta"></span></div>
+      </div>
+
+      <div class="card" id="smart-tips-card">
+        <h3>💡 Smart Savings Tips</h3>
+        <ul id="smart-tips-list" class="tx-list"></ul>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Income vs Expenses — Last 6 Months</h3>
+          <canvas id="chart-income-expense"></canvas>
+        </div>
+        <div class="card">
+          <h3>Spending by Category</h3>
+          <canvas id="chart-category-donut"></canvas>
+          <ul id="category-legend" class="legend-list"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h3>Recent Transactions</h3>
+          <div class="btn-group">
+            <button id="dash-import-btn" class="small-btn secondary">📥 Import Statement</button>
+            <button id="open-add-expense" class="small-btn">+ Add Expense</button>
+          </div>
+        </div>
+        <ul id="recent-tx-list" class="tx-list"></ul>
+      </div>
+    </section>
+
+    <!-- ---------- ACCOUNT BALANCE PAGE ---------- -->
+    <section id="page-balance" class="page hidden">
+      <div class="card networth-card">
+        <span class="label">NET WORTH — ALL ACCOUNTS</span>
+        <div class="row-between">
+          <span id="networth-value" class="big-value">₹••,•••</span>
+          <button id="reveal-networth" class="small-btn">👁 Reveal</button>
+        </div>
+        <span id="networth-delta" class="delta up"></span>
+      </div>
+
+      <div class="row-between">
+        <span class="muted">Your accounts</span>
+        <div class="btn-group">
+          <button id="bal-import-btn" class="small-btn secondary">📥 Import Statement</button>
+          <button id="open-add-account" class="small-btn">+ Add Account</button>
+        </div>
+      </div>
+      <div class="three-col" id="account-cards"></div>
+
+      <div class="card">
+        <h3>Transaction History</h3>
+        <table class="tx-table" id="balance-tx-table">
+          <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Location</th><th style="text-align:right">Amount</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- IMPORT STATEMENT PAGE ---------- -->
+    <section id="page-import" class="page hidden">
+      <div class="card">
+        <h3>Import a bank statement</h3>
+        <p class="muted">Upload a CSV or Excel statement downloaded from your bank's website or app. The file is read inside your browser and nothing is sent to your bank. SpendWise never asks for bank passwords, OTPs or UPI PINs, and only the transactions you confirm are saved to your account.</p>
+        <div class="import-grid">
+          <div>
+            <label for="imp-account">1. Account this statement belongs to</label>
+            <select id="imp-account"></select>
+            <p id="imp-no-account" class="muted small hidden">You need an account first. <a href="#" id="imp-go-accounts">Add one under Account Balance</a>.</p>
+          </div>
+          <div>
+            <label for="imp-file">2. Statement file (.csv, .xlsx, .xls)</label>
+            <input type="file" id="imp-file" accept=".csv,.xlsx,.xls,text/csv" />
+            <div id="imp-sheet-wrap" class="hidden"><label for="imp-sheet">Sheet</label><select id="imp-sheet"></select></div>
+          </div>
+        </div>
+        <p class="muted small">Expected columns: Date, Description (Narration), Debit (Withdrawal), Credit (Deposit) and, optionally, Balance. Dates are read day-first (dd/mm/yyyy).</p>
+        <div id="imp-message" class="notice hidden"></div>
+      </div>
+
+      <div id="imp-preview" class="hidden">
+        <div class="card">
+          <div class="row-between"><h3>Columns</h3><span id="imp-file-label" class="muted small"></span></div>
+          <div class="mapping-grid">
+            <div><label for="imp-header-row">Header row</label><input type="number" id="imp-header-row" min="1" /></div>
+            <div><label for="map-date">Date</label><select id="map-date"></select></div>
+            <div><label for="map-desc">Description</label><select id="map-desc"></select></div>
+            <div><label for="map-debit">Debit</label><select id="map-debit"></select></div>
+            <div><label for="map-credit">Credit</label><select id="map-credit"></select></div>
+            <div><label for="map-balance">Balance</label><select id="map-balance"></select></div>
+          </div>
+          <p id="imp-map-hint" class="muted small"></p>
+        </div>
+
+        <div class="card">
+          <h3>Preview</h3>
+          <div id="imp-summary" class="chips"></div>
+          <div class="row-between wrap-row">
+            <div class="btn-group">
+              <button id="imp-select-new" class="small-btn secondary">Select all new</button>
+              <button id="imp-select-none" class="small-btn secondary">Clear selection</button>
+            </div>
+            <label class="checkbox-label inline"><input type="checkbox" id="imp-update-balance" checked /> Update account balance</label>
+          </div>
+          <p id="imp-balance-note" class="muted small"></p>
+          <div class="preview-wrap">
+            <table class="tx-table preview-table" id="imp-table">
+              <thead><tr><th></th><th>Row</th><th>Date</th><th>Description</th><th>Type</th><th style="text-align:right">Amount</th><th>Category</th><th>Status</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="modal-actions">
+            <button id="imp-confirm-btn">Import</button>
+            <button id="imp-cancel-btn" class="secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- MONTHLY REPORTS PAGE ---------- -->
+    <section id="page-reports" class="page hidden">
+      <div class="row-between">
+        <span class="muted">Showing report for</span>
+        <select id="report-month-select" class="month-select"></select>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><span class="label">TOTAL SPENT</span><span id="rep-total-spent" class="value">₹0</span><span class="delta" id="rep-spent-sub"></span></div>
+        <div class="stat-card"><span class="label">INCOME</span><span id="rep-income" class="value">₹0</span><span class="delta" id="rep-income-sub"></span></div>
+        <div class="stat-card"><span class="label">SAVINGS</span><span id="rep-savings" class="value">₹0</span></div>
+        <div class="stat-card"><span class="label">SAVINGS RATE</span><span id="rep-savings-rate" class="value">—</span></div>
+        <div class="stat-card"><span class="label">TRANSACTIONS</span><span id="rep-tx-count" class="value">0</span><span class="delta" id="rep-tx-sub"></span></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3 id="rep-chart-title">Daily Spending</h3>
+          <canvas id="chart-daily-spend"></canvas>
+        </div>
+        <div class="card">
+          <h3>Category Breakdown</h3>
+          <div id="rep-category-bars"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Budget Performance</h3>
+          <canvas id="chart-budget-perf"></canvas>
+          <div id="rep-budget-table"></div>
+        </div>
+        <div class="card">
+          <h3>💡 Spending Insights</h3>
+          <ul id="rep-insights" class="tx-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- BUDGET LIMITS PAGE ---------- -->
+    <section id="page-budgets" class="page hidden">
+      <div class="row-between wrap-row">
+        <span class="muted">Set spending limits per category and track adherence for the month.</span>
+        <div class="btn-group">
+          <select id="budget-month-select" class="month-select"></select>
+          <button id="open-new-budget" class="small-btn">+ New Budget</button>
+        </div>
+      </div>
+      <div class="stat-row cols-3" id="budget-summary"></div>
+      <div id="budget-alerts"></div>
+      <div id="budget-grid" class="three-col"></div>
+      <div id="budget-unbudgeted"></div>
+    </section>
+
+    <!-- ---------- LOCATIONS PAGE ---------- -->
+    <section id="page-locations" class="page hidden">
+      <div id="location-cards" class="three-col"></div>
+      <div class="card">
+        <h3>Expenses by Location</h3>
+        <table class="tx-table" id="location-tx-table">
+          <thead><tr><th>Date</th><th>Description</th><th>Location</th><th>Tag</th><th style="text-align:right">Amount</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- PRICE COMPARE PAGE (demo data) ---------- -->
+    
+<!-- ---------- PRICE COMPARE PAGE ---------- -->
+<section id="page-pricecompare" class="page hidden">
+  <p class="muted">
+    Search for a product to compare prices from different online stores.
+  </p>
+
+  <div class="card">
+    <h3>Search Products</h3>
+
+    <div class="advisor-input-row">
+      <input
+        type="text"
+        id="product-search"
+        placeholder="Search a product, e.g. HP Laptop"
+      />
+      <button id="product-search-btn">Search</button>
+    </div>
+
+    <p id="price-search-status" class="muted small"></p>
+  </div>
+
+  <div class="card">
+    <h3>Shopping Results</h3>
+
+    <table class="tx-table" id="price-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Price</th>
+          <th>Store</th>
+          <th>Rating</th>
+          <th>Link</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="5" class="muted">
+            Search for a product to see results.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+    <!-- ---------- INVESTMENTS PAGE (demo data) ---------- -->
+    <section id="page-investments" class="page hidden">
+      <div class="stat-row">
+        <div class="stat-card"><span class="label">TOTAL INVESTED</span><span class="value">₹11,56,000</span></div>
+        <div class="stat-card"><span class="label">CURRENT VALUE</span><span class="value">₹13,35,650</span></div>
+        <div class="stat-card"><span class="label">OVERALL RETURN</span><span class="value green">+15.5%</span></div>
+        <div class="stat-card"><span class="label">INSTRUMENTS</span><span class="value">7</span></div>
+      </div>
+      <div class="two-col">
+        <div class="three-col" style="grid-column: span 2;">
+          <div class="card"><h4>SIP / Mutual Fund</h4><span class="muted">2 holdings</span><span class="big-value">₹1,18,000</span></div>
+          <div class="card"><h4>Gold</h4><span class="muted">2 holdings</span><span class="big-value">₹70,050</span></div>
+          <div class="card"><h4>Property</h4><span class="muted">1 holding</span><span class="big-value">₹9,20,000</span></div>
+          <div class="card"><h4>LIC</h4><span class="muted">2 holdings</span><span class="big-value">₹2,27,600</span></div>
+        </div>
+        <div class="card">
+          <h3>Portfolio Allocation</h3>
+          <canvas id="chart-portfolio-donut"></canvas>
+        </div>
+      </div>
+      <p class="muted small">Demo data — for real investment tracking, connect a brokerage/mutual-fund API.</p>
+    </section>
+
+    <!-- ---------- PASSIVE INCOME PAGE ---------- -->
+    <section id="page-passiveincome" class="page hidden">
+      <div class="row-between">
+        <span class="muted">Track recurring income from rent, FD interest, dividends, and more.</span>
+        <button id="open-add-income" class="small-btn">+ Add Income Source</button>
+      </div>
+      <div class="stat-row cols-3">
+        <div class="stat-card"><span class="label">MONTHLY PASSIVE INCOME</span><span id="pi-monthly-total" class="value">₹0</span></div>
+        <div class="stat-card"><span class="label">YEARLY PROJECTED</span><span id="pi-yearly-total" class="value">₹0</span></div>
+        <div class="stat-card"><span class="label">INCOME SOURCES</span><span id="pi-count" class="value">0</span></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3>Income by Source</h3>
+          <canvas id="chart-income-donut"></canvas>
+        </div>
+        <div class="card">
+          <h3>Your Income Sources</h3>
+          <ul id="income-source-list" class="tx-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- AI ADVISOR PAGE (rule-based demo chat) ---------- -->
+    <section id="page-advisor" class="page hidden">
+      <div class="card advisor-card">
+        <div id="advisor-messages" class="advisor-messages"></div>
+        <div class="advisor-prompts" id="advisor-prompts"></div>
+        <div class="advisor-input-row">
+          <input type="text" id="advisor-input" placeholder="Ask about SIP, gold, LIC, property returns..." />
+          <button id="advisor-send">➤</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== ADD EXPENSE MODAL ===================== -->
+<div id="expense-modal" class="modal hidden">
+  <div class="modal-box">
+    <h3>Add Expense</h3>
+    <label>Description</label>
+    <input type="text" id="exp-desc" placeholder="e.g. Zomato Order" />
+    <label>Amount (₹)</label>
+    <input type="number" id="exp-amount" placeholder="0" />
+    <label>Category (leave blank to auto-detect)</label>
+    <select id="exp-category">
+      <option value="">Auto-detect</option>
+      <option>Food</option><option>Transport</option><option>Shopping</option>
+      <option>Utilities</option><option>Health</option><option>Entertainment</option><option>Others</option>
+    </select>
+    <label>Location</label>
+    <input type="text" id="exp-location" placeholder="e.g. Koramangala, Bangalore" />
+    <label>Pay From Account</label>
+    <select id="exp-account"></select>
+    <div class="modal-actions">
+      <button id="save-expense-btn">Save</button>
+      <button id="cancel-expense-btn" class="secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== NEW BUDGET MODAL ===================== -->
+<div id="budget-modal" class="modal hidden">
+  <div class="modal-box">
+    <h3>Budget Limit</h3>
+    <label>Category</label>
+    <select id="budget-category">
+      <option>Food</option><option>Transport</option><option>Shopping</option>
+      <option>Utilities</option><option>Health</option><option>Entertainment</option><option>Others</option>
+    </select>
+    <label>Monthly Limit (₹)</label>
+    <input type="number" id="budget-limit" placeholder="0" />
+    <div class="modal-actions">
+      <button id="save-budget-btn">Save</button>
+      <button id="cancel-budget-btn" class="secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ADD ACCOUNT MODAL ===================== -->
+<div id="account-modal" class="modal hidden">
+  <div class="modal-box">
+    <h3>Add Bank Account</h3>
+    <label>Account Name</label>
+    <input type="text" id="acc-name" placeholder="e.g. HDFC Savings" />
+    <label>Account Type</label>
+    <select id="acc-type">
+      <option>Savings</option><option>Salary</option><option>Current</option>
+      <option>RD</option><option>FD</option><option>Other</option>
+    </select>
+    <label>Last 4 Digits (optional)</label>
+    <input type="text" id="acc-last4" placeholder="e.g. 4821" maxlength="4" />
+    <label>Current Balance (₹)</label>
+    <input type="number" id="acc-balance" placeholder="0" />
+    <div class="modal-actions">
+      <button id="save-account-btn">Save</button>
+      <button id="cancel-account-btn" class="secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ADD PASSIVE INCOME MODAL ===================== -->
+<div id="income-modal" class="modal hidden">
+  <div class="modal-box">
+    <h3>Add Passive Income Source</h3>
+    <label>Source Type</label>
+    <select id="income-type">
+      <option>Property Rent</option><option>FD Interest</option><option>Dividend</option>
+      <option>SIP/Mutual Fund Payout</option><option>Other</option>
+    </select>
+    <label>Description</label>
+    <input type="text" id="income-desc" placeholder="e.g. 2BHK Andheri rent" />
+    <label>Amount (₹)</label>
+    <input type="number" id="income-amount" placeholder="0" />
+    <label>Frequency</label>
+    <select id="income-frequency">
+      <option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="yearly">Yearly</option>
+    </select>
+    <div class="modal-actions">
+      <button id="save-income-btn">Save</button>
+      <button id="cancel-income-btn" class="secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js and SheetJS (Excel reader). If the first CDN is blocked on your network the second one is tried. -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>window.Chart || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>window.XLSX || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>')</script>
+<script type="module" src="SCRIPT.js"></script>
+</body>
+</html>

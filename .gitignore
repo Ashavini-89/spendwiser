@@ -1,0 +1,6 @@
+node_modules/
+.env
+backend/.env
+.DS_Store
+final miniproject/bank statement.csv
+final miniproject/*Firebase console*
