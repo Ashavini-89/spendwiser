@@ -721,7 +721,7 @@ async function searchProducts() {
   `;
 
   try {
-    const response = await fetch(`http://localhost:3000/api/products?q=${encodeURIComponent(query)}`);
+   const response = await fetch(`https://spendwiser.onrender.com/api/products?q=${encodeURIComponent(query)}`);
 
     if (!response.ok) {
       throw new Error("Request failed: " + response.status);
